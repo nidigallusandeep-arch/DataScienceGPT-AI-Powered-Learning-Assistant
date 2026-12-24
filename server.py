@@ -175,6 +175,14 @@ def create_app(runtime=None,stream_factory=stream_groq):
     def get_chat(cid:str,request:Request):
         return store.get(request.state.owner,cid)
 
+    @app.get("/api/chats/{cid}/progress/{mid}")
+    def progress(cid:str,mid:str,request:Request):
+        chat=store.get(request.state.owner,cid)
+        message=next((m for m in chat["messages"] if m["id"]==mid and m["role"]=="assistant"),None)
+        if message is None:
+            raise KeyError("Message not found.")
+        return message
+
     @app.patch("/api/chats/{cid}")
     def rename(cid:str,body:Rename,request:Request):
         title=body.title.strip()
@@ -273,7 +281,7 @@ def create_app(runtime=None,stream_factory=stream_groq):
                 except Exception:pass
 
     @app.post("/api/chats/{cid}/generate")
-    def generate(cid:str,body:Turn,request:Request):
+    def generate(cid:str,body:Turn,request:Request,poll:bool=False):
         owner=request.state.owner
         if body.mode not in {"fast","hybrid"} or body.language not in LANGUAGE_RULES or body.style not in STYLES:
             raise ValueError("Invalid answer configuration.")
@@ -289,6 +297,10 @@ def create_app(runtime=None,stream_factory=stream_groq):
         model=body.model.strip() or os.getenv("GROQ_MODEL","openai/gpt-oss-20b")
         job.emit("start",id=mid)
         threading.Thread(target=worker,args=(job,question,history,body,api_key,model),daemon=True).start()
+        if poll:
+            # Cloud custom component queries persisted partial responses; no HTTP
+            # streaming connection to a separate localhost service is required.
+            return JSONResponse({"id":mid,"status":"generating"})
         def events():
             while True:
                 try:event=job.events.get(timeout=7)
