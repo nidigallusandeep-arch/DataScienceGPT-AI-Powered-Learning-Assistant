@@ -1,107 +1,356 @@
-# DataScienceGPT — Premium learning workspace
 
-A local, single-user AI learning application with a responsive browser-native chat interface and a retained Streamlit entry point. It uses the original roadmap and original Python RAG code (FAISS, Hugging Face/MiniLM, BM25, Groq). No generated mock conversations are included in the app.
+# DataScienceGPT – AI-Powered Learning Assistant Using RAG
 
-## Start here (macOS / VS Code)
+## Live Demo
 
-Extract the ZIP and open **DataScienceGPT_Premium** as a folder in VS Code. Stop any previous Streamlit server with Ctrl+C.
+[Launch DataScienceGPT](https://datasciencegpt-ai-powered-learning-assistant-v8ojedvynf94j7ihu.streamlit.app/)
+
+## Project Overview
+
+DataScienceGPT is an intelligent AI-powered learning assistant designed to help students, professionals, and aspiring data scientists learn Data Science, Machine Learning, Deep Learning, and Generative AI.
+
+The application uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from a structured knowledge base and generate context-aware responses using Large Language Models.
+
+It provides detailed explanations, practical examples, mathematical concepts, programming examples, learning roadmaps, and technical interview preparation through an interactive conversational interface.
+
+## Problem Statement
+
+Students learning Data Science and Generative AI often face challenges such as:
+
+- Learning resources scattered across multiple platforms.
+- Difficulty understanding complex technical concepts.
+- Lack of structured learning roadmaps.
+- Limited access to personalized learning assistance.
+- Difficulty preparing for technical interviews.
+- Inaccurate or unsupported responses from general-purpose chatbots.
+
+DataScienceGPT addresses these challenges by providing a centralized, knowledge-based AI learning platform.
+
+## Project Objectives
+
+- Simplify complex Data Science and AI concepts.
+- Provide structured learning from beginner to advanced levels.
+- Generate context-aware answers using RAG.
+- Reduce unsupported AI responses through document retrieval.
+- Provide practical coding examples and workflows.
+- Support technical interview preparation.
+- Deliver a professional and interactive learning experience.
+
+## Key Features
+
+### Intelligent AI Chatbot
+
+- Natural language question answering.
+- Real-time progressive AI responses.
+- Context-aware conversations.
+- Detailed concept explanations.
+- Follow-up questions and conversation history.
+
+### RAG-Based Knowledge Retrieval
+
+- Document loading and preprocessing.
+- Text chunking.
+- Semantic embeddings.
+- Vector similarity search.
+- BM25 keyword retrieval.
+- Context-aware response generation.
+- Source document references.
+
+### Interactive Learning
+
+- Definitions and simple meanings.
+- Mathematical formulas.
+- Real-world applications.
+- Python and SQL examples.
+- Step-by-step workflows.
+- Advantages and limitations.
+- Technical interview questions.
+
+### Modern User Interface
+
+- Responsive premium chat interface.
+- Dark and light themes.
+- Interactive learning topic cards.
+- Searchable conversation history.
+- New, rename, and delete conversations.
+- Edit previous messages.
+- Copy and regenerate responses.
+- Stop response generation.
+- English and Telugu language support.
+
+## Knowledge Base
+
+The knowledge base contains a structured beginner-to-advanced Data Science and Generative AI roadmap.
+
+| Phase | Learning Module |
+|---|---|
+| 01 | Python Programming |
+| 02 | Data Analysis, NumPy, Pandas and SQL |
+| 03 | Mathematics, Statistics and Probability |
+| 04 | Exploratory Data Analysis and Visualization |
+| 05 | Machine Learning |
+| 06 | Advanced Machine Learning |
+| 07 | Deep Learning |
+| 08 | Natural Language Processing |
+| 09 | Transformers and Large Language Models |
+| 10 | Generative AI |
+| 11 | Retrieval-Augmented Generation |
+| 12 | Agentic AI and LangGraph |
+| 13 | MLOps and LLMOps |
+| 14 | Portfolio and Technical Interview Preparation |
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| Streamlit | Application deployment |
+| FastAPI | Backend API services |
+| LangChain | Document processing and RAG components |
+| Groq API | Large Language Model inference |
+| Hugging Face | Embedding models |
+| FAISS | Vector indexing and similarity search |
+| BM25 | Keyword-based document retrieval |
+| SQLite | Conversation storage |
+| HTML | Frontend structure |
+| CSS | Responsive interface styling |
+| JavaScript | Interactive frontend and chat updates |
+| GitHub | Version control |
+| Streamlit Cloud | Cloud deployment |
+
+## System Architecture
+
+```text
+Knowledge Base Documents
+          |
+          v
+Document Loading
+          |
+          v
+Text Preprocessing
+          |
+          v
+Text Chunking
+          |
+          v
+Embedding Generation
+          |
+          v
+FAISS Vector Index
+          |
+          v
+Document Retrieval <----- User Question
+          |
+          v
+Relevant Context
+          |
+          v
+Prompt + Groq LLM
+          |
+          v
+AI-Generated Response
+          |
+          v
+DataScienceGPT Interface
+```
+
+## How RAG Works
+
+1. Document Loading:
+   Loads educational documents from the knowledge base.
+
+2. Text Chunking:
+   Divides large documents into smaller, manageable text chunks.
+
+3. Embedding Generation:
+   Converts text chunks into numerical vector representations.
+
+4. Vector Storage:
+   Stores embeddings in a FAISS vector index.
+
+5. User Query:
+   Accepts natural language questions from the user.
+
+6. Retrieval:
+   Finds relevant knowledge base passages using semantic or keyword-based retrieval.
+
+7. Context Augmentation:
+   Combines retrieved information with the user's question.
+
+8. Response Generation:
+   Uses the Groq-powered LLM to generate a structured answer.
+
+9. Source Display:
+   Displays retrieved document references for additional verification.
+
+## Project Structure
+
+```text
+DataScienceGPT/
+│
+├── .streamlit/
+│   └── config.toml
+├── cloud_ui/
+├── data/
+├── static/
+├── tests/
+├── app.py
+├── server.py
+├── cloud_bridge.py
+├── rag_core.py
+├── knowledge.py
+├── store.py
+├── run.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nidigallusandeep-arch/DataScienceGPT-AI-Powered-Learning-Assistant.git
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd DataScienceGPT-AI-Powered-Learning-Assistant
+```
+
+### 3. Create a Virtual Environment
 
 ```bash
 python3 -m venv myenv
-source myenv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python run.py
 ```
 
-Open **http://127.0.0.1:8501** in your browser. If that port is in use, run `python run.py --port 8502`.
+### 4. Activate the Environment
 
-Use your existing Groq key: copy your old project's **.env** into this folder, or run `cp .env.example .env` and open/edit it:
-
-```dotenv
-GROQ_API_KEY=your_actual_key
-GROQ_MODEL=openai/gpt-oss-20b
-```
-
-You can instead enter a key and change the model in Settings. A key entered there remains in memory for the current page and is not stored in browser local storage or chat history. A server-side key can also be read from an existing, valid `.streamlit/secrets.toml`. Never commit a key.
-
-The built-in dataset is already included. Ask a question to index it automatically. No key? The app explicitly displays actual retrieved passages (not a generated AI response). A valid key is required for live Groq-generated answers.
-
-### Streamlit options
-
-- For the best full-screen responsive interface, use **python run.py**. FastAPI serves the frontend and actual streaming endpoint.
-- To keep using Streamlit locally, run `python -m streamlit run app.py`. It starts a local companion server on port 8765 and embeds the premium workspace. A full-screen link is also provided.
-- The original working Streamlit implementation is included, unchanged, as `streamlit_legacy.py`. Run `python -m streamlit run streamlit_legacy.py` if you want the old native Streamlit controls.
-
-The embedded launcher is for local use, not Streamlit Community Cloud. For remote deployment, deploy the FastAPI service directly behind HTTPS with access controls.
-
-## Features
-
-- Distinct dark teal / light workspace, responsive layout, sidebar collapse and mobile drawer.
-- 13 interactive learning topics, actual message input.
-- True Groq delta streaming, animated typing, immediate local Stop, regenerate, edit and resend, copy response and code.
-- Markdown via locally bundled Marked lexer; DOM-based rendering (no untrusted HTML injection), code highlighting and reference expansion.
-- Actual SQLite conversation history, rename, search, delete, session-specific retrieval and conversation refresh across tabs.
-- Settings for model, language, answer depth, retrieval mode and number of passages.
-- Built-in archive or multiple PDF/Markdown/TXT/DOCX/Python files (or one ZIP). Real source filenames and page numbers from PDF extraction.
-- No-match messages, actionable API errors, honest local excerpts if AI is unavailable.
-
-## Architecture
-
-```text
-DataScienceGPT_Premium/
-├── run.py                  Full-screen local web server
-├── app.py                  Optional Streamlit launcher
-├── streamlit_legacy.py     Preserved V2 Streamlit frontend
-├── server.py               API, streaming, cancellation, session routing
-├── store.py                SQLite history and turn mutations
-├── knowledge.py            Adapter, indexing, retrieval, Groq streaming
-├── rag_core.py             Original V2 RAG core (unchanged)
-├── static/
-│   ├── index.html
-│   ├── style.css
-│   ├── app.js
-│   └── vendor/             Locally bundled Marked & license
-├── data/                   Original roadmap ZIP
-├── tests/
-├── .streamlit/config.toml
-├── .env.example
-├── requirements.txt
-└── requirements-dev.txt
-```
-
-### Retrieval and source handling
-
-Original zipped roadmap → original document readers → original heading-aware chunking → BM25 + optional embedding vectors → original hybrid retrieval → reference passages with IDs → Groq stream → rendered answer and references.
-
-The original project's FAISS index lived in process memory, so the premium app rebuilds it using the same original code rather than copying nonexistent serialized files. Fast mode is the initial setting to avoid first-run model download latency. Select Hybrid mode in Settings for Hugging Face/FAISS; on failure BM25 continues working. The source path suffix is parsed for the true one-based page number when a PDF was loaded. Markdown files have no PDF page number.
-
-### Conversation semantics
-
-SQLite is stored in `runtime/chats.sqlite3`; per-browser random session cookie scopes access, so reopening the same browser retains history. A new browser or cleared cookies starts a new session. Open conversations synchronize by polling the server every 2.5 seconds when not streaming. Editing a previous user message or regenerating an earlier answer replaces the subsequent branch (the UI asks before regenerating an earlier answer). Stop saves the partial response immediately and discards subsequent deltas; the upstream Groq connection may take until its next token/read timeout to close. An interrupted server marks unfinished responses as stopped on restart.
-
-Uploaded sources replace the active knowledge base for that browser session and persist under runtime/uploads; old conversations retain their original reference excerpts. Restore built-in dataset from Settings.
-
-### Testing
-
-Run the original RAG smoke test and integration/renderer checks:
+macOS and Linux:
 
 ```bash
-python -m pip install -r requirements-dev.txt
-PYTHONPATH=. python tests/test_original_rag.py
-PYTHONPATH=. python tests/test_api.py
-PYTHONPATH=. python tests/test_language.py
-node tests/test_renderer.cjs
+source myenv/bin/activate
 ```
 
-The API test uses the actual roadmap, real PDF extraction, and a test-only deterministic streaming provider to validate transport and cancellation without a paid API key. It never runs in the application. The JS renderer test checks real Marked output with a minimal DOM harness. The browser test is also provided; with Playwright's Chromium installed, run `python tests/browser_fixture.py` in one terminal and `python tests/test_browser.py` in another. It is designed for localhost-only test data. The actual browser test could not execute in the build workspace because Chromium's executable was absent.
+Windows:
 
-### Deployment boundary
+```bash
+myenv\Scripts\activate
+```
 
-This is a polished local application, not an audited multi-tenant cloud product. It binds to loopback by default. Before multi-user internet deployment, add authentication/authorization, encrypted HTTPS transport, rate limits, resource quota and retention policy, monitoring, backup and production security review. Keep only one app worker in the provided local configuration; the generation job registry is process-local. Live Groq and real FAISS/Hugging Face integration need a valid account/network and installed packages; the automated tests used a controlled provider and lightweight embedding fixture for those paths.
+### 5. Install Dependencies
 
-Only relevant selected reference passages, question and conversational context are sent to Groq; do not upload confidential material without permission. Scanned/image-only PDF files require OCR before upload.
+```bash
+pip install -r requirements.txt
+```
 
-### Source provenance
+### 6. Configure Environment Variables
 
-The original roadmap archive and V2 `rag_core.py` are retained byte-for-byte. The available original project was inspected in the shared workspace; later local Mac edits were not accessible, so those are not silently overwritten. Existing keys can be reused from your own local environment.
+Create a `.env` file and add:
+
+```env
+GROQ_API_KEY=your_api_key
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Never commit your API key to GitHub.
+
+### 7. Run the Application
+
+```bash
+streamlit run app.py
+```
+
+## Example Questions
+
+- What is Python?
+- Explain supervised and unsupervised learning.
+- What is the difference between NumPy and Pandas?
+- Explain SQL joins with examples.
+- How does Random Forest work?
+- What is gradient descent?
+- Explain the Transformer architecture.
+- What is Retrieval-Augmented Generation?
+- What is the difference between RAG and fine-tuning?
+- How does LangGraph work?
+- Give me Machine Learning interview questions.
+
+## Applications
+
+- Personalized AI learning assistance.
+- Data Science education.
+- Self-paced technical training.
+- Coding concept exploration.
+- Technical interview preparation.
+- Generative AI learning.
+- Educational knowledge management.
+
+## Advantages
+
+- Centralized learning resources.
+- Structured concept explanations.
+- Knowledge-grounded AI responses.
+- Interactive learning experience.
+- Beginner-friendly interface.
+- Supports multiple technical domains.
+- Accessible through cloud deployment.
+
+## Limitations
+
+- Response quality depends on the knowledge base.
+- Requires internet access for Groq inference.
+- API rate limits may affect response generation.
+- AI-generated answers require verification.
+- Local conversation storage may reset when the cloud environment is replaced.
+
+## Future Enhancements
+
+- User authentication and personalized profiles.
+- Learning progress tracking.
+- AI-generated quizzes and assessments.
+- Personalized learning roadmaps.
+- Voice-based interaction.
+- Advanced hybrid retrieval and reranking.
+- RAG evaluation using RAGAS.
+- Cloud-based persistent conversation storage.
+- Personalized mock interviews.
+- Multilingual learning support.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Retrieval-Augmented Generation (RAG)
+- Large Language Models (LLMs)
+- Prompt Engineering
+- Semantic Search
+- Vector Databases
+- Embedding Models
+- Document Processing
+- Backend API Development
+- AI Application Development
+- Cloud Deployment
+- Git and GitHub
+
+## Acknowledgments
+
+Special thanks to Innomatics Research Labs for providing learning opportunities and guidance in Data Science and Generative AI.
+
+## Author
+
+**Nidigallu Sandeep**
+
+Aspiring Data Scientist | Machine Learning | Generative AI
+
+Passionate about building intelligent AI applications and solving real-world problems using Data Science and Artificial Intelligence.
+
+## Conclusion
+
+DataScienceGPT demonstrates how Retrieval-Augmented Generation and Large Language Models can be combined to build an intelligent educational assistant that makes technical learning more accessible, structured, and interactive.
+
+---
+
+If you find this project useful, consider giving the repository a star.
