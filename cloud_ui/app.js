@@ -77,7 +77,7 @@ function renderHistory(){
 }
 $("search").addEventListener("input",renderHistory);
 async function refreshState(){const info=await api("/api/state?mode="+encodeURIComponent(state.settings.mode));state.chats=info.chats;state.serverKey=info.server_key;setKnowledge(info.knowledge);renderHistory();return info;}
-async function openChat(id){if(state.busy&&id!==state.active)return;state.active=id;window.DSGPTStorage.setItem("dsgpt-active",id||"");state.messages=id?(await api("/api/chats/"+id)).messages:[];state.remoteBusy=state.messages.some(m=>m.status==="generating");state.editing=false;renderHistory();renderMessages(true);closeSidebar();showError("");}
+async function openChat(id){if(state.busy&&id!==state.active)return;if(id!==state.active)window.DSGPTVoice?.cancel();state.active=id;window.DSGPTStorage.setItem("dsgpt-active",id||"");state.messages=id?(await api("/api/chats/"+id)).messages:[];state.remoteBusy=state.messages.some(m=>m.status==="generating");state.editing=false;renderHistory();renderMessages(true);closeSidebar();showError("");}
 async function newChat(){if(activeBusy())return;await openChat(null);$("question").focus();}
 $("new").onclick=()=>newChat().catch(e=>showError(e.message));
 let renameId=null;
@@ -200,7 +200,7 @@ function renderMessage(m){
  if(m.status==="stopped")main.append(el("div","notice","Generation stopped. You can regenerate this response."));
  if(m.status!=="generating"){
   const actions=el("div","message-actions");
-  if(m.role==="assistant"){actions.append(button("⧉ Copy","",()=>copyText(m.content),"Copy response"),button("↻ Regenerate","",()=>regenerate(m),"Regenerate response"));}
+  if(m.role==="assistant"){actions.append(button("⧉ Copy","",()=>copyText(m.content),"Copy response"),button("🔊 Read aloud","",()=>window.DSGPTVoice?.read(m,state.settings.language),"Read response aloud"),button("↻ Regenerate","",()=>regenerate(m),"Regenerate response"));}
   else actions.append(button("✎ Edit","",()=>editMessage(m,node),"Edit message"));
   for(const b of actions.querySelectorAll("button"))b.disabled=activeBusy();
   main.append(actions);
@@ -220,7 +220,7 @@ function editMessage(m,node){if(activeBusy())return;state.editing=true;const mai
  controls.append(button("Cancel","secondary",()=>{state.editing=false;renderMessages();}),button("Save & send","primary",()=>{if(field.value.trim()){const position=state.messages.findIndex(x=>x.id===m.id);if(position<state.messages.length-2&&!confirm("Editing this question will replace the later conversation. Continue?"))return;state.editing=false;start({question:field.value.trim(),edit_id:m.id});}}));main.append(field,controls);field.focus();}
 function regenerate(m){if(activeBusy())return;const index=state.messages.findIndex(x=>x.id===m.id);if(index<state.messages.length-1&&!confirm("Regenerating this answer will replace the later messages. Continue?"))return;start({regenerate_id:m.id});}
 async function start(payload){
- if(activeBusy())return;state.busy=true;state.stopRequested=false;state.editing=false;showError("");renderComposer();closeSidebar();
+ if(activeBusy())return;const voiceTurn=window.DSGPTVoice?.claim();if(!voiceTurn)window.DSGPTVoice?.cancel();let voiceMessageId=null;state.busy=true;state.stopRequested=false;state.editing=false;showError("");renderComposer();closeSidebar();
  try{
   if(!state.active){const chat=await api("/api/chats",{method:"POST",body:"{}"});state.active=chat.id;window.DSGPTStorage.setItem("dsgpt-active",chat.id);}
   const id=state.active;const response=await fetch("/api/chats/"+id+"/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...state.settings,api_key:state.key,...payload})});
@@ -228,7 +228,7 @@ async function start(payload){
   const reader=response.body.getReader(),decoder=new TextDecoder();let pending="",mid=null;
   async function handle(event){
    if(event.type==="start"){
-    mid=event.id;const chat=await api("/api/chats/"+id);state.messages=chat.messages;
+    mid=event.id;voiceMessageId=mid;const chat=await api("/api/chats/"+id);state.messages=chat.messages;
     const message=state.messages.find(x=>x.id===mid);
     if(message){message.content="";message.status="generating";message.sources=[];message.error="";}
     state.phase="Retrieving relevant knowledge…";renderMessages(true);refreshState().catch(()=>{});if(state.stopRequested)api("/api/chats/"+id+"/stop",{method:"POST",body:"{}"}).catch(()=>{});
@@ -245,7 +245,9 @@ async function start(payload){
  }catch(error){showError(error.message||"Connection interrupted. Retry the answer.");}
  finally{
   state.busy=false;try{if(state.active){const chat=await api("/api/chats/"+state.active);state.messages=chat.messages;state.remoteBusy=state.messages.some(m=>m.status==="generating");}await refreshState();}catch{}renderMessages(true);$("question").focus();
- }
+ 
+  if(voiceTurn){const answer=state.messages.find(m=>m.id===voiceMessageId&&m.role==="assistant");window.DSGPTVoice?.finish(voiceTurn,answer);}
+}
 }
 $("composer").onsubmit=e=>{e.preventDefault();const question=$("question").value.trim();if(!question||activeBusy())return;$("question").value="";resizeInput();start({question});};
 $("stop").onclick=async()=>{state.stopRequested=true;if(!state.active)return;$("stop").disabled=true;$("stop").textContent="Stopping…";try{await api("/api/chats/"+state.active+"/stop",{method:"POST",body:"{}"});if(!state.busy){const chat=await api("/api/chats/"+state.active);state.messages=chat.messages;state.remoteBusy=false;renderMessages();}}catch(e){showError(e.message);$("stop").disabled=false;}};

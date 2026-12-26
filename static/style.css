@@ -76,3 +76,21 @@
     }
 
 }
+
+/* Full voice chat */
+.voice-chat {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--surface2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.voice-chat:hover,
+.voice-chat.voice-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}

@@ -204,6 +204,7 @@
     };
 
     speech.onerror = event => {
+      if (current === speech) window.DSGPTVoice?.recognitionFailed();
 
       if (current !== speech) return;
 
@@ -268,9 +269,9 @@
         !input.disabled
       ) {
 
+        window.DSGPTVoice?.mark(language?.value || "English");
         form.requestSubmit();
-
-      }
+      } else { window.DSGPTVoice?.recognitionFailed(); }
 
     };
 
@@ -325,6 +326,7 @@
     }
   );
 
+  window.DSGPTDictation = {cancel};
   sync();
 
 })();
