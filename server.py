@@ -89,6 +89,10 @@ class Job:
             if replacement is not None:
                 self.content=replacement
                 self.emit("replace",text=replacement)
+            if status=="complete":
+                # Final panel lists sources the model actually cites, not every
+                # candidate seen during retrieval. IDs stay stable.
+                self.sources=cited_sources(self.content,self.sources)
             self.closed=True
             try:
                 self.store.save_response(self.owner,self.cid,self.mid,self.content,status,self.sources,error)
@@ -96,6 +100,17 @@ class Job:
             finally:
                 self.remove(self)
             return True
+
+
+def cited_sources(answer, sources):
+    """Return only retrieved sources explicitly cited in the final answer.
+    A citation is an attribution, not a proof of factual correctness."""
+    prose=re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~","",answer)
+    cited=set()
+    for group in re.findall(r"\[([^\[\]\n]{1,80})\]",prose):
+        if re.fullmatch(r"\s*S\d+(?:\s*[,;]\s*S\d+)*\s*",group,re.I):
+            cited.update(s.upper() for s in re.findall(r"S\d+",group,re.I))
+    return [s for s in sources if s["id"].upper() in cited]
 
 
 def create_app(runtime=None,stream_factory=stream_groq):

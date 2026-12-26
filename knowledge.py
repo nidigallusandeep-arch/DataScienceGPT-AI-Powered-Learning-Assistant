@@ -14,6 +14,24 @@ from rag_core import (
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT = ROOT / "data" / "Data_Science_GenAI_Master_Roadmap_With_Definitions.zip"
+ADDITIONS = ROOT / "roadmap_additions"
+
+
+def _builtin_additions(path):
+    # Supplements belong only to the built-in roadmap, not to uploaded
+    # private documents. Keep the user's original dataset ZIP unchanged.
+    if path != DEFAULT:
+        return []
+    return [(f"roadmap_additions/{file.name}",file.read_text(encoding="utf-8"))
+            for file in sorted(ADDITIONS.glob("*.md")) if file.is_file()]
+
+
+def _fingerprint(path, blob, additions=None):
+    digest=hashlib.sha256(blob)
+    for name,content in (_builtin_additions(path) if additions is None else additions):
+        digest.update(name.encode("utf-8"))
+        digest.update(content.encode("utf-8"))
+    return digest.hexdigest()
 
 
 @dataclass
@@ -47,7 +65,7 @@ class Knowledge:
         path = self.files(owner)
         if not path.exists():
             return {"ready":False,"dataset":path.name,"documents":0,"chunks":0,"engine":"Not indexed"}
-        key = (hashlib.sha256(path.read_bytes()).hexdigest(),mode)
+        key = (_fingerprint(path,path.read_bytes()),mode)
         with self.lock:
             kb = self.cache.get((owner,key))
         return {"ready":bool(kb),"dataset":"Uploaded knowledge base" if path!=DEFAULT else "Data Science & Gen AI roadmap",
@@ -85,7 +103,7 @@ class Knowledge:
         if not chunks:
             raise ValueError("No searchable text found. Scanned PDFs may require OCR.")
         kb=KB(len({source for source,_ in docs}),chunks,build_keyword_index(chunks),
-              None,None,"BM25",warnings)
+              None,None,"BM25 + topic reranking",warnings)
         with self.lock:
             tmp=self.path(owner).with_suffix(".tmp")
             tmp.write_bytes(blob)
@@ -102,7 +120,8 @@ class Knowledge:
     def build(self,owner,mode):
         path=self.files(owner)
         blob=path.read_bytes()
-        key=(owner,(hashlib.sha256(blob).hexdigest(),mode))
+        additions=_builtin_additions(path)
+        key=(owner,(_fingerprint(path,blob,additions),mode))
         with self.lock:
             if key in self.cache:
                 return self.cache[key]
@@ -110,12 +129,13 @@ class Knowledge:
             docs,warnings=read_zip(blob)
         except zipfile.BadZipFile:
             raise ValueError("Invalid or corrupted ZIP file.") from None
+        docs.extend(additions)
         chunks=make_chunks(docs)
         if not chunks:
             raise ValueError("No searchable document text. Scanned documents require OCR.")
         keyword=build_keyword_index(chunks)
         encoder=vector=None
-        engine="BM25 keyword retrieval"
+        engine="BM25 + topic reranking"
         if mode=="hybrid":
             try:
                 with self.embed_lock:
@@ -124,10 +144,10 @@ class Knowledge:
                         self.embedder=SentenceTransformer(EMBEDDING_MODEL,device="cpu")
                     encoder=self.embedder
                     vector=build_index(chunks,encoder)
-                engine=vector["engine"]+" + BM25"
+                engine=vector["engine"]+" + BM25 + topic reranking"
             except Exception:
                 encoder=vector=None
-                warnings.append("Semantic index unavailable; using BM25. Restart after fixing the model download to retry.")
+                warnings.append("Semantic index unavailable; using BM25 with topic reranking. Restart after fixing the model download to retry.")
         kb=KB(len({source for source,_ in docs}),chunks,keyword,vector,encoder,engine,warnings)
         with self.lock:
             self._clear(owner)
@@ -142,8 +162,6 @@ class Knowledge:
             results=keyword_retrieve(question,kb.chunks,kb.keywords,top_k)
         result=[]
         for record in results:
-            if "similarity" in record and record["similarity"] < 0.22 and "keyword_score" not in record:
-                continue
             i=len(result)+1
             src=record["source"]
             match=re.search(r" \(page (\d+)\)$",src)
@@ -164,7 +182,13 @@ LANGUAGE_RULES={
 
 def prompt_messages(question,sources,history,language,style):
     system=SYSTEM_PROMPT+"\nMANDATORY LANGUAGE: "+LANGUAGE_RULES[language]
-    system+="\nReturn Markdown, not HTML. Only cite the provided passages. Never fabricate page numbers. If not supported, say what is missing."
+    system+="\nReturn Markdown, not HTML. Give a direct answer in the chosen language. Use only exact provided citation IDs near supported claims. Never fabricate page numbers. If not supported, say what is missing. Do not include a Sources section; the interface displays cited passages separately."
+    if style == "Simple explanation":
+        system+="\nUse short paragraphs and simple words. Prefer a few bullets over a large table."
+    elif style == "Detailed explanation":
+        system+="\nExplain the concept, reasons, workflow and practical examples when appropriate."
+    else:
+        system+="\nStart with a concise interview-ready answer, then explain important points."
     context="\n\n".join(f"[{s['id']}] {s['source']} | {s['heading']}\n{s['text']}" for s in sources)
     messages=[{"role":"system","content":system}]
     # Prior user turns only, to avoid previous answer languages/instructions leaking in.
