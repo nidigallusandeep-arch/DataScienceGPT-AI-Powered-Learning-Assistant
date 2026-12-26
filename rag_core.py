@@ -264,6 +264,7 @@ question questions answer answers more some much many kind kinds type types
 # Translate common technical abbreviations and multiword concepts into one token.
 # This prevents generic words like "learning" or "AI" from dominating a query.
 ALIASES = (
+    (r"\b(?:f[\s_-]*1(?:[\s_-]*(?:score|measure))?|f[\s_-]*(?:score|measure))\b", "f1_score"),
     (r"\b(?:generative[\s_-]+ai|gen[\s_-]*ai)\b", "generative_ai"),
     (r"\b(?:machine[\s_-]+learning|ml)\b", "machine_learning"),
     (r"\b(?:deep[\s_-]+learning|dl)\b", "deep_learning"),
