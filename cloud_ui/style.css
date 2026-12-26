@@ -6,3 +6,73 @@
 .message.user .message-content{white-space:pre-wrap}.source-excerpt{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}.source-excerpt p{margin:6px 0;white-space:normal}.source-excerpt h1,.source-excerpt h2,.source-excerpt h3{font-size:13px;margin:6px 0}.message-content li>p{margin:0 0 4px}
 
 .sidebar-language{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 8px 9px;color:var(--muted);font-size:12px}.sidebar-language select{max-width:125px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 6px;font-size:11px}
+
+
+/* Voice dictation */
+
+.composer-tools .dictate {
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+
+    display: grid;
+    place-items: center;
+
+    margin-left: auto;
+
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    color: var(--muted);
+    background: var(--surface2);
+
+}
+
+.composer-tools .dictate:hover:not(:disabled) {
+
+    color: var(--text);
+    border-color: var(--accent);
+
+}
+
+.composer-tools .dictate.listening {
+
+    background: #fbe4e4;
+    color: #a52222;
+    border-color: #e56262;
+
+    animation: voice-pulse 1.5s infinite;
+
+}
+
+.composer-tools .send {
+
+    margin-left: 0;
+    flex-shrink: 0;
+
+}
+
+.dictation-status {
+
+    font-size: 11px;
+    color: var(--muted);
+    padding: 3px 5px 5px;
+
+}
+
+@keyframes voice-pulse {
+
+    50% {
+        box-shadow: 0 0 0 4px #e5626240;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .composer-tools .dictate.listening {
+        animation: none;
+    }
+
+}
