@@ -37,11 +37,11 @@
 
     mic.setAttribute(
       "aria-label",
-      value ? "Stop dictation" : "Dictate message"
+      value ? "Stop and send" : "Dictate message"
     );
 
     mic.title = value
-      ? "Stop dictation"
+      ? "Stop and send"
       : "Dictate message";
 
     mic.classList.toggle("listening", value);
@@ -124,11 +124,12 @@
       : 4000;
 
     current = speech;
+    let finalReceived = false;
 
     speech.lang =
       locales[language?.value] || "en-IN";
 
-    speech.continuous = true;
+    speech.continuous = false;
     speech.interimResults = true;
     speech.maxAlternatives = 1;
 
@@ -143,7 +144,7 @@
       if (current !== speech) return;
 
       message(
-        "Listening… Speak now. " +
+        "Listening… Pause to send automatically. " +
         "Your browser's speech service may process audio."
       );
 
@@ -154,6 +155,10 @@
       if (current !== speech || input.disabled) {
         return;
       }
+
+      finalReceived = finalReceived || Array.from(event.results).some(
+        result => result.isFinal && result[0]?.transcript?.trim()
+      );
 
       const transcript = Array.from(event.results)
 
@@ -235,6 +240,18 @@
 
     };
 
+    speech.onspeechend = () => {
+
+      if (current !== speech) return;
+
+      message("Processing speech…");
+
+      try {
+        speech.stop();
+      } catch {}
+
+    };
+
     speech.onend = () => {
 
       if (current !== speech) return;
@@ -243,6 +260,17 @@
 
       pressed(false);
       message("");
+
+      // Voice auto-send
+      if (
+        finalReceived &&
+        input.value.trim() &&
+        !input.disabled
+      ) {
+
+        form.requestSubmit();
+
+      }
 
     };
 
