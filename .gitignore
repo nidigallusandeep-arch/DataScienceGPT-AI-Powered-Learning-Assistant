@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.venv/
+myenv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+runtime/
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
